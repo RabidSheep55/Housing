@@ -1,0 +1,42 @@
+# Self-hosted OSRM (foot + bike) for accurate walking/cycling routing.
+#
+# One-time setup (downloads PBF and preprocesses both profiles):
+#   ./scripts/osrm_setup.sh
+#
+# Then bring the services up:
+#   docker compose up -d
+#   docker compose logs -f      # watch
+#   docker compose down         # stop
+#
+# After "docker compose up" wait ~5s for the daemons to be ready, then:
+#   curl http://localhost:5001/route/v1/foot/-0.1,51.5;-0.12,51.51
+#   curl http://localhost:5002/route/v1/bike/-0.1,51.5;-0.12,51.51
+
+services:
+  osrm-foot:
+    image: ghcr.io/project-osrm/osrm-backend:latest
+    platform: linux/amd64   # no arm64 manifest; runs via Rosetta on M-series
+    container_name: osrm-foot
+    command: >
+      osrm-routed --algorithm mld
+      --max-table-size 8000
+      /data/greater-london-latest.osrm
+    volumes:
+      - ./osrm/foot:/data:ro
+    ports:
+      - "5001:5000"
+    restart: unless-stopped
+
+  osrm-bike:
+    image: ghcr.io/project-osrm/osrm-backend:latest
+    platform: linux/amd64
+    container_name: osrm-bike
+    command: >
+      osrm-routed --algorithm mld
+      --max-table-size 8000
+      /data/greater-london-latest.osrm
+    volumes:
+      - ./osrm/bike:/data:ro
+    ports:
+      - "5002:5000"
+    restart: unless-stopped

@@ -1,0 +1,63 @@
+# Housing aggregator config — committed example.
+#
+# To run locally, copy this file to `config.local.yaml` and edit your
+# personal details there. The CLI / UI prefer `config.local.yaml` if it
+# exists and fall back to `config.yaml` otherwise. `config.local.yaml`
+# is gitignored.
+#
+#     cp config.example.yaml config.local.yaml
+#     # edit config.local.yaml
+
+search:
+  # Hard cap on results per source per run, plus default search params.
+  max_price_pcm: 3000
+  min_bedrooms: 1
+  max_bedrooms: 3
+  max_tube_zone: 3
+  per_source_limit: 200
+
+areas:
+  # Rightmove location identifiers — find in any Rightmove search URL.
+  # Example: "REGION^87490" = the whole of London.
+  rightmove_location_id: "REGION^87490"
+  # Zoopla / OpenRent use free-text slugs.
+  zoopla_location: "london"
+  openrent_location: "London"
+
+scraping:
+  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+  request_delay_seconds: 2.5
+  max_pages: 8
+
+# Commute destinations — each gets walking/cycling/tube duration computed.
+# `emoji` is shown as the marker on the map (defaults to 📍 if omitted).
+destinations:
+  - label: "Work"
+    address: "1 Finsbury Avenue, London EC2M 2PF"
+    lat: 51.5193
+    lon: -0.0855
+    emoji: "🏢"
+  - label: "Gym"
+    address: "Some Gym, London"
+    lat: 51.500
+    lon: -0.130
+    emoji: "🏋️"
+
+# OSRM routing. The public demo (base_url) only has the car profile loaded,
+# so foot/bike URLs silently return car timings — we work around it by
+# recomputing duration from distance × the speeds below.
+#
+# To get real foot/bike timings, self-host via `./scripts/osrm_setup.sh`
+# then `docker compose up -d`, and set walking_url / cycling_url. When a
+# per-mode URL is set, OSRM's reported duration is trusted (no speed math).
+osrm:
+  base_url: "https://router.project-osrm.org"
+  walking_url: ""              # e.g. "http://localhost:5001" once self-hosted
+  cycling_url: ""              # e.g. "http://localhost:5002"
+  walking_speed_kmh: 4.8       # used only when walking_url is empty
+  cycling_speed_kmh: 17.0      # used only when cycling_url is empty
+
+tfl:
+  base_url: "https://api.tfl.gov.uk"
+  # Optional: register at api.tfl.gov.uk for higher rate limits.
+  app_key: ""
